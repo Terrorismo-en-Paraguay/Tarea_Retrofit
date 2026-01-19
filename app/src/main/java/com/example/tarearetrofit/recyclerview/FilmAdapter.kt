@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tarearetrofit.databinding.FilmLayoutBinding
-class FilmAdapter(val context: Context, var items: List<Character>): RecyclerView.Adapter<FilmAdapter.FilmViewHolder>() {
+class FilmAdapter(val context: Context, var items: List<Film>): RecyclerView.Adapter<FilmAdapter.FilmViewHolder>() {
     private lateinit var mListener: OnItemClickListener
 
 
@@ -52,9 +52,9 @@ class FilmAdapter(val context: Context, var items: List<Character>): RecyclerVie
         }
 
 
-        fun bind(position: Int, film: Character)
+        fun bind(position: Int, film: Film)
         {
-            binding.nombre.text = film.name
+            binding.nombre.text = film.title
         }
     }
 }

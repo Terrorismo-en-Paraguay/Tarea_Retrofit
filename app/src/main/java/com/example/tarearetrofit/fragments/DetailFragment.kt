@@ -15,19 +15,23 @@ import com.example.tarearetrofit.databinding.FragmentDetailBinding
 import com.example.tarearetrofit.databinding.FragmentListBinding
 import com.example.tarearetrofit.recyclerview.CharacterAdapter
 import com.example.tarearetrofit.repository.CharacterProvider
+import com.example.tarearetrofit.repository.FilmProvider
 import com.example.tarearetrofit.retrofit.RetrofitInstance
 import com.example.tarearetrofit.ui.CharacterUiState
 import com.example.tarearetrofit.ui.CharacterViewModel
 import com.example.tarearetrofit.ui.CharacterViewModelFactory
+import com.example.tarearetrofit.ui.FilmUiState
+import com.example.tarearetrofit.ui.FilmViewModel
+import com.example.tarearetrofit.ui.FilmViewModelFactory
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class DetailFragment : Fragment() {
     private lateinit var binding : FragmentDetailBinding
-    private val viewModel: CharacterViewModel by lazy {
-        val provider = CharacterProvider(RetrofitInstance.api)
-        val factory = CharacterViewModelFactory(provider)
-        ViewModelProvider(this, factory)[CharacterViewModel::class.java]
+    private val viewModel: FilmViewModel by lazy {
+        val provider = FilmProvider(RetrofitInstance.api)
+        val factory = FilmViewModelFactory(provider)
+        ViewModelProvider(this, factory)[FilmViewModel::class.java]
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +43,7 @@ class DetailFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
 
-        binding = FragmentListBinding.inflate(layoutInflater, container, false)
+        binding = FragmentDetailBinding.inflate(layoutInflater, container, false)
         return binding.root
     }
 
@@ -53,34 +57,31 @@ class DetailFragment : Fragment() {
                 viewModel.uiState.collect { state ->
                     when (state) {
 
-                        CharacterUiState.Idle -> Unit
+                        FilmUiState.Idle -> Unit
 
-                        CharacterUiState.Loading -> {
+                        FilmUiState.Loading -> {
                             binding.progressBar.visibility = View.VISIBLE
                             binding.rv.visibility = View.GONE
 
                             binding.rv.layoutManager = LinearLayoutManager(requireContext())
                         }
 
-                        is CharacterUiState.Success -> {
+                        is FilmUiState.Success -> {
 
-                            val characters = listOf(state.character)
+                            val films = listOf(state.film)
+                            binding
 
-                            binding.rv.adapter = CharacterAdapter(requireContext(), characters)
-
-                            binding.progressBar.visibility = View.GONE
-                            binding.rv.visibility = View.VISIBLE
 
                         }
 
-                        is CharacterUiState.SuccesList -> {
+                        is FilmUiState.SuccesList -> {
                             val characters = state.list
                             binding.rv.adapter = CharacterAdapter(requireContext(), characters)
                             binding.progressBar.visibility = View.GONE
                             binding.rv.visibility = View.VISIBLE
                         }
 
-                        is CharacterUiState.Error -> {
+                        is FilmUiState.Error -> {
 
                             binding.progressBar.visibility = View.GONE
                             binding.rv.visibility = View.VISIBLE
@@ -97,9 +98,6 @@ class DetailFragment : Fragment() {
             }
 
         }//Coroutine
-        binding.button.setOnClickListener {
-            viewModel.loadAllCharacters(binding.texto.text.toString().toInt())
-        }
         adapter.setOnItemClickListener(object: CharacterAdapter.OnItemClickListener{
             override fun onItemClick(position: Int) {
 
