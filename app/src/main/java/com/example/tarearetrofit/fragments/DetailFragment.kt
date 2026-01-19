@@ -10,16 +10,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.tarearetrofit.R
 import com.example.tarearetrofit.databinding.FragmentDetailBinding
-import com.example.tarearetrofit.databinding.FragmentListBinding
-import com.example.tarearetrofit.recyclerview.CharacterAdapter
-import com.example.tarearetrofit.repository.CharacterProvider
+import com.example.tarearetrofit.recyclerview.FilmAdapter
 import com.example.tarearetrofit.repository.FilmProvider
 import com.example.tarearetrofit.retrofit.RetrofitInstance
-import com.example.tarearetrofit.ui.CharacterUiState
-import com.example.tarearetrofit.ui.CharacterViewModel
-import com.example.tarearetrofit.ui.CharacterViewModelFactory
 import com.example.tarearetrofit.ui.FilmUiState
 import com.example.tarearetrofit.ui.FilmViewModel
 import com.example.tarearetrofit.ui.FilmViewModelFactory
@@ -49,6 +43,10 @@ class DetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val nombre = arguments?.getString("name")
+        val pelis = arguments?.getStringArrayList("films")
+
+        viewModel.loadAllFilms(pelis)
 
         viewLifecycleOwner.lifecycleScope.launch {
 
@@ -60,31 +58,41 @@ class DetailFragment : Fragment() {
                         FilmUiState.Idle -> Unit
 
                         FilmUiState.Loading -> {
-                            binding.progressBar.visibility = View.VISIBLE
-                            binding.rv.visibility = View.GONE
+                            binding.pelis.visibility = View.GONE
+                            binding.peliculas.visibility = View.GONE
+                            binding.personaje.visibility = View.GONE
 
-                            binding.rv.layoutManager = LinearLayoutManager(requireContext())
+                            binding.pelis.layoutManager = LinearLayoutManager(requireContext())
                         }
 
                         is FilmUiState.Success -> {
 
+
                             val films = listOf(state.film)
-                            binding
+                            binding.pelis.adapter = FilmAdapter(requireContext(), films)
+                            binding.pelis.visibility = View.VISIBLE
+                            binding.peliculas.visibility = View.VISIBLE
+                            binding.personaje.visibility = View.VISIBLE
 
 
                         }
 
                         is FilmUiState.SuccesList -> {
-                            val characters = state.list
-                            binding.rv.adapter = CharacterAdapter(requireContext(), characters)
-                            binding.progressBar.visibility = View.GONE
-                            binding.rv.visibility = View.VISIBLE
+                            val films = state.list
+                            binding.pelis.adapter = FilmAdapter(requireContext(), films)
+
+                            binding.peliculas.visibility = View.VISIBLE
+                            binding.pelis.visibility = View.VISIBLE
+                            binding.personaje.visibility = View.VISIBLE
+
+
                         }
 
                         is FilmUiState.Error -> {
 
-                            binding.progressBar.visibility = View.GONE
-                            binding.rv.visibility = View.VISIBLE
+                            binding.peliculas.visibility = View.VISIBLE
+                            binding.pelis.visibility = View.VISIBLE
+                            binding.personaje.visibility = View.VISIBLE
 
                             Snackbar.make(
                                 binding.root,
@@ -98,14 +106,7 @@ class DetailFragment : Fragment() {
             }
 
         }//Coroutine
-        adapter.setOnItemClickListener(object: CharacterAdapter.OnItemClickListener{
-            override fun onItemClick(position: Int) {
 
-
-                Snackbar.make(binding.root,"Has pulsado el item $position",
-                    Snackbar.LENGTH_LONG).show()
-            })
-        }
 
     }
 }

@@ -11,7 +11,7 @@ interface StarWarsApi {
     @GET("people/{id}")
     suspend fun getCharacter(@Path("id") id: Int): Character
     @GET("films/{id}")
-    suspend fun getFilms(@Query("page") page: Int): Film
+    suspend fun getFilm(@Query("page") page: Int): Film
 
 
 }

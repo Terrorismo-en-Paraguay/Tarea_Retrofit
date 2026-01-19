@@ -9,6 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.tarearetrofit.databinding.FragmentListBinding
 import com.example.tarearetrofit.recyclerview.*
@@ -18,6 +19,8 @@ import kotlinx.coroutines.launch
 import com.example.tarearetrofit.ui.*
 import com.example.tarearetrofit.repository.*
 import com.google.android.material.snackbar.Snackbar
+import java.util.ArrayList
+import com.example.tarearetrofit.R
 
 
 class ListFragment : Fragment() {
@@ -57,25 +60,47 @@ class ListFragment : Fragment() {
                             binding.progressBar.visibility = View.VISIBLE
                             binding.rv.visibility = View.GONE
 
+
                             binding.rv.layoutManager = LinearLayoutManager(requireContext())
                         }
 
                         is CharacterUiState.Success -> {
 
                             val characters = listOf(state.character)
+                            val adapter = CharacterAdapter(requireContext(), characters)
 
-                            binding.rv.adapter = CharacterAdapter(requireContext(), characters)
+
+                            binding.rv.adapter = adapter
 
                             binding.progressBar.visibility = View.GONE
                             binding.rv.visibility = View.VISIBLE
+                            adapter.setOnItemClickListener(object: CharacterAdapter.OnItemClickListener{
+                                override fun onItemClick(position: Int) {
+                                    val character = characters[position]
+                                    val bundle = Bundle()
+                                    bundle.putString("name", character.name)
+                                    bundle.putStringArrayList("films", character.films as ArrayList<String>)
+                                    findNavController().navigate(R.id.action_listFragment_to_detailFragment, bundle)
+                                }
+                            })
 
                         }
 
                         is CharacterUiState.SuccesList -> {
                             val characters = state.list
-                            binding.rv.adapter = CharacterAdapter(requireContext(), characters)
+                            val adapter = CharacterAdapter(requireContext(), characters)
+                            binding.rv.adapter = adapter
                             binding.progressBar.visibility = View.GONE
                             binding.rv.visibility = View.VISIBLE
+                            adapter.setOnItemClickListener(object: CharacterAdapter.OnItemClickListener{
+                                override fun onItemClick(position: Int) {
+                                    val character = characters[position]
+                                    val bundle = Bundle()
+                                    bundle.putString("name", character.name)
+                                    bundle.putStringArrayList("films", character.films as ArrayList<String>)
+                                    findNavController().navigate(R.id.action_listFragment_to_detailFragment, bundle)
+                                }
+                            })
                         }
 
                         is CharacterUiState.Error -> {
@@ -98,14 +123,7 @@ class ListFragment : Fragment() {
         binding.button.setOnClickListener {
             viewModel.loadAllCharacters(binding.texto.text.toString().toInt())
         }
-        adapter.setOnItemClickListener(object: CharacterAdapter.OnItemClickListener{
-            override fun onItemClick(position: Int) {
 
-
-                Snackbar.make(binding.root,"Has pulsado el item $position",
-                    Snackbar.LENGTH_LONG).show()
-            })
-        }
 
     }
 }

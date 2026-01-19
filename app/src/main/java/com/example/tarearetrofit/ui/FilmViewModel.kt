@@ -2,11 +2,11 @@ package com.example.tarearetrofit.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.tarearetrofit.recyclerview.Film
 import com.example.tarearetrofit.repository.FilmProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.util.ArrayList
 
 class FilmViewModel (private val provider: FilmProvider): ViewModel(){
     private val _uiState = MutableStateFlow<FilmUiState>(FilmUiState.Idle)
@@ -24,7 +24,7 @@ class FilmViewModel (private val provider: FilmProvider): ViewModel(){
         }
     }
 
-    fun loadAllFilms(id: Int){
+    fun loadAllFilms(id: ArrayList<String>){
         viewModelScope.launch {
             _uiState.value = FilmUiState.Loading
             provider.getFilms(id)
