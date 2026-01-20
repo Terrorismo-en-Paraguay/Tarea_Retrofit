@@ -89,9 +89,7 @@ class ListFragment : Fragment() {
                         is CharacterUiState.SuccesList -> {
                             val characters = state.list
                             val adapter = CharacterAdapter(requireContext(), characters)
-                            binding.rv.adapter = adapter
-                            binding.progressBar.visibility = View.GONE
-                            binding.rv.visibility = View.VISIBLE
+
                             adapter.setOnItemClickListener(object: CharacterAdapter.OnItemClickListener{
                                 override fun onItemClick(position: Int) {
                                     val character = characters[position]
@@ -101,6 +99,13 @@ class ListFragment : Fragment() {
                                     findNavController().navigate(R.id.action_listFragment_to_detailFragment, bundle)
                                 }
                             })
+
+
+                            binding.rv.adapter = adapter
+                            binding.progressBar.visibility = View.GONE
+                            binding.rv.visibility = View.VISIBLE
+
+
                         }
 
                         is CharacterUiState.Error -> {

@@ -24,12 +24,12 @@ class FilmViewModel (private val provider: FilmProvider): ViewModel(){
         }
     }
 
-    fun loadAllFilms(id: ArrayList<String>){
+    fun loadAllFilms(id: ArrayList<String?>?){
         viewModelScope.launch {
             _uiState.value = FilmUiState.Loading
-            provider.getFilms(id)
-                .onSuccess { film -> _uiState.value = FilmUiState.SuccesList(film) }
-                .onFailure { _ -> _uiState.value = FilmUiState.Error("Se produjo un error") }
+            provider.getFilms(id as kotlin.collections.ArrayList<String>)
+                .onSuccess { films -> _uiState.value = FilmUiState.SuccesList(films) }
+                .onFailure { message -> _uiState.value = FilmUiState.Error(message.message!!) }
         }
     }
 }

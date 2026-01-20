@@ -13,14 +13,6 @@ class FilmAdapter(val context: Context, var items: List<Film>): RecyclerView.Ada
         fun onItemClick(position: Int)
     }
 
-
-
-    fun setOnItemClickListener(listener: OnItemClickListener)
-    {
-        mListener = listener
-    }
-
-
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -28,8 +20,9 @@ class FilmAdapter(val context: Context, var items: List<Film>): RecyclerView.Ada
 
 
         val binding = FilmLayoutBinding.inflate(LayoutInflater.from(context), parent, false)
-        return FilmViewHolder(context, binding, mListener)
+        return FilmViewHolder(context, binding)
     }
+
     override fun getItemCount(): Int {
         return items.size
     }
@@ -43,15 +36,8 @@ class FilmAdapter(val context: Context, var items: List<Film>): RecyclerView.Ada
     }
 
 
-    class FilmViewHolder(val context: Context, val binding: FilmLayoutBinding, listener: OnItemClickListener): RecyclerView.ViewHolder(binding.root)
+    class FilmViewHolder(val context: Context, val binding: FilmLayoutBinding): RecyclerView.ViewHolder(binding.root)
     {
-        init {
-            binding.root.setOnClickListener{
-                listener.onItemClick(absoluteAdapterPosition)
-            }
-        }
-
-
         fun bind(position: Int, film: Film)
         {
             binding.nombre.text = film.title
