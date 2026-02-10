@@ -45,9 +45,7 @@ class DetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val nombre = arguments?.getString("name")
         val pelis = arguments?.getStringArrayList("films")
-        viewModel.loadAllFilms(pelis)
 
-        binding.personaje.text = nombre
 
         viewLifecycleOwner.lifecycleScope.launch {
 
@@ -85,7 +83,9 @@ class DetailFragment : Fragment() {
                             binding.peliculas.visibility = View.VISIBLE
                             binding.pelis.visibility = View.VISIBLE
                             binding.personaje.visibility = View.VISIBLE
+                            viewModel.loadAllFilms(pelis)
 
+                            binding.personaje.text = nombre
 
                         }
 
